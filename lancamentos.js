@@ -147,7 +147,7 @@ function exibirTurma(btn) {
             td.id = resultado.id;
             td.innerHTML = resultado.nota;
             tr.appendChild(td);
-            componentes[componentes.findIndex(componente => componente.componente == resultado.componente)].progresso += parseFloat(resultado.nota == ""? 0 : resultado.nota)*parseFloat(resultado.peso) /10;
+            componentes[componentes.findIndex(componente => componente.componente == resultado.componente)].progresso += parseFloat(resultado.nota == "" ? 0 : resultado.nota) * parseFloat(resultado.peso) / 10;
         });
         componentes.forEach(componente => {
             const barra = document.createElement('div');
@@ -156,7 +156,7 @@ function exibirTurma(btn) {
             progresso.setAttribute('style', `width: ${componente.progresso}px;height: 5px;background-color: var(--p2);`);
             const td = document.createElement('td');
             td.classList.add('nota');
-            td.innerHTML = componente.progresso.toFixed(1)+'<br>';
+            td.innerHTML = componente.progresso.toFixed(1) + '<br>';
             barra.appendChild(progresso);
             td.appendChild(barra);
             tr.appendChild(td);

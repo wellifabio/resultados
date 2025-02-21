@@ -44,7 +44,7 @@ main {
     overflow: auto;
 }
 
-nav{
+nav {
     width: 30%;
     display: flex;
     flex-direction: row;
@@ -68,13 +68,13 @@ td {
     border-bottom: solid 1px var(--p3);
 }
 
-td button{
+td button {
     width: fit-content;
     padding-left: 15px;
     padding-right: 15px;
 }
 
-section{
+section {
     width: 40%;
     display: flex;
     flex-direction: column;
@@ -82,7 +82,7 @@ section{
     overflow-y: auto;
 }
 
-form{
+form {
     width: 70%;
     display: flex;
     flex-direction: column;
@@ -90,18 +90,18 @@ form{
     align-items: center;
 }
 
-input{
+input {
     width: 100%;
     margin: 5px;
     padding: 10px;
     border-radius: 5px;
 }
 
-.nota{
+.nota {
     text-align: right;
 }
 
-button{
+button {
     cursor: pointer;
     border: none;
     padding: 5px;
@@ -115,16 +115,53 @@ button{
     font-weight: bold;
 }
 
-button:hover{
+button:hover {
     background-color: var(--p1);
 }
 
-@media screen and (max-width: 600px) {
-    main{
-        flex-direction: column;
-    }
-    section{
-        width: 80%;
-        min-height: 35%;
-    }
+.card {
+    width: 100%;
+    max-width: 200px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin: 10px;
+    padding: 10px;
+    border-radius: 5px;
+    background-color: var(--p4);
+    border: solid 1px var(--p3);
+}
+
+.card p{
+    text-align: justify;
+}
+
+.modal {
+    width: 100vw;
+    height: 100vh;
+    background-color: var(--pt1);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+}
+
+.janela {
+    width: 300px;
+    height: 300px;
+    max-width: 50%;
+    max-height: 50%;
+    background-color: var(--p4);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.oculto {
+    display: none;
 }
