@@ -2,32 +2,65 @@ const turmas = [];
 const alunos = [];
 const resultados = [];
 
-async function carregar() {
-    await fetch('./dados/turmas.json')
+function limparDados() {
+    turmas.length = 0;
+    alunos.length = 0;
+    resultados.length = 0;
+    const nav = document.querySelector('nav');
+    nav.innerHTML = '';
+    const main = document.querySelector('main');
+    main.innerHTML = '';
+    const footer = document.querySelector('footer');
+    footer.innerHTML = '';
+}
+
+async function carregarWeb() {
+    limparDados();
+    await fetch('./dados/dados.json')
         .then(response => response.json())
-        .then(data => {
-            data.forEach(turma => {
+        .then(dados => {
+            dados.turmas.forEach(turma => {
                 turmas.push(turma);
             });
-        });
-
-    await fetch('./dados/alunos.json')
-        .then(response => response.json())
-        .then(data => {
-            data.forEach(aluno => {
+            dados.alunos.forEach(aluno => {
                 alunos.push(aluno);
             });
-        });
-
-    await fetch('./dados/resultados.json')
-        .then(response => response.json())
-        .then(data => {
-            data.forEach(resultado => {
+            dados.resultados.forEach(resultado => {
                 resultados.push(resultado);
             });
         });
     await resultadosAtribuiId();
     await iniciarBotoesTurmas();
+}
+
+function carregarArquivo() {
+    limparDados();
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = () => {
+        const file = input.files[0];
+        const reader = new FileReader();
+        reader.onload = () => {
+            const data = JSON.parse(reader.result);
+            turmas.length = 0;
+            alunos.length = 0;
+            resultados.length = 0;
+            data.turmas.forEach(turma => {
+                turmas.push(turma);
+            });
+            data.alunos.forEach(aluno => {
+                alunos.push(aluno);
+            });
+            data.resultados.forEach(resultado => {
+                resultados.push(resultado);
+            });
+            resultadosAtribuiId();
+            iniciarBotoesTurmas();
+        };
+        reader.readAsText(file);
+    };
+    input.click();
 }
 
 async function iniciarBotoesTurmas() {
@@ -42,10 +75,14 @@ async function iniciarBotoesTurmas() {
         nav.appendChild(button);
     });
     const footer = document.querySelector('footer');
-    const button = document.createElement('button');
-    button.textContent = 'Salvar';
-    button.setAttribute('onclick', 'salvar()');
-    footer.appendChild(button);
+    const button1 = document.createElement('button');
+    button1.textContent = 'Limpar';
+    button1.setAttribute('onclick', 'window.location.reload()');
+    footer.appendChild(button1);
+    const button2 = document.createElement('button');
+    button2.textContent = 'Salvar';
+    button2.setAttribute('onclick', 'salvar()');
+    footer.appendChild(button2);
 }
 
 function filtrarResultadosPorAluno(aluno) {
@@ -61,6 +98,7 @@ function exibirTurma(btn) {
     const table = document.createElement('table');
     const theader = document.createElement('thead');
     const tbody = document.createElement('tbody');
+    //Montando o cabeçalho da tabela
     const tr = document.createElement('tr');
     const th0 = document.createElement('th');
     const th1 = document.createElement('th');
@@ -69,15 +107,27 @@ function exibirTurma(btn) {
     tr.appendChild(th0);
     tr.appendChild(th1);
     const alunosDaTurma = alunos.filter(aluno => aluno.turma === btn.turma);
+    const componentes = [];
+    let ultimoComponente = "";
     resultados.filter(resultados => resultados.matricula == alunosDaTurma[0].matricula).forEach(resultado => {
         const th = document.createElement('th');
         th.innerHTML = resultado.componente + "<br>" + resultado.atividade;
+        tr.appendChild(th);
+        if (resultado.componente != ultimoComponente) {
+            componentes.push({ componente: resultado.componente, peso: 10 });
+            ultimoComponente = resultado.componente;
+        }
+    });
+    componentes.forEach(componente => {
+        const th = document.createElement('th');
+        th.innerHTML = componente.componente + "<br>" + componente.peso;
         tr.appendChild(th);
     });
     theader.appendChild(tr);
     table.appendChild(theader);
     table.appendChild(tbody);
     main.appendChild(table);
+    //Montando o corpo da tabela
     alunosDaTurma.forEach(aluno => {
         const tr = document.createElement('tr');
         const td0 = document.createElement('td');
@@ -86,6 +136,9 @@ function exibirTurma(btn) {
         td1.textContent = aluno.aluno;
         tr.appendChild(td0);
         tr.appendChild(td1);
+        componentes.forEach(componente => {
+            componente.progresso = 0
+        });
         resultados.filter(resultados => resultados.matricula == aluno.matricula).forEach(resultado => {
             const td = document.createElement('td');
             td.setAttribute('contenteditable', 'true');
@@ -93,6 +146,19 @@ function exibirTurma(btn) {
             td.classList.add('nota');
             td.id = resultado.id;
             td.innerHTML = resultado.nota;
+            tr.appendChild(td);
+            componentes[componentes.findIndex(componente => componente.componente == resultado.componente)].progresso += parseFloat(resultado.nota == ""? 0 : resultado.nota)*parseFloat(resultado.peso) /10;
+        });
+        componentes.forEach(componente => {
+            const barra = document.createElement('div');
+            barra.setAttribute('style', `width: 100%;height: 5px;background-color: var(--p3);border: solid 1px var(--p4)`);
+            const progresso = document.createElement('div');
+            progresso.setAttribute('style', `width: ${componente.progresso}px;height: 5px;background-color: var(--p2);`);
+            const td = document.createElement('td');
+            td.classList.add('nota');
+            td.innerHTML = componente.progresso.toFixed(1)+'<br>';
+            barra.appendChild(progresso);
+            td.appendChild(barra);
             tr.appendChild(td);
         });
         tbody.appendChild(tr);
@@ -115,7 +181,7 @@ function salvar() {
     resultados.forEach(resultado => {
         delete resultado.id;
     });
-    const data = JSON.stringify(resultados);
+    const data = JSON.stringify({ turmas, alunos, resultados });
     //Exportar um aquivo JSON para Download
     const blob = new Blob([data], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
