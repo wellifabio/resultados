@@ -25,36 +25,38 @@ form.addEventListener('submit', e => {
     }
 })
 
-function montarDashboard() {
+async function montarDashboard() {
     const main = document.querySelector('main');
     const componentes = [];
     const atividades = [];
     let ultimoComponente = "";
-    dados.resultados.filter(resultados => resultados.matricula == aluno[0].matricula).forEach(resultado => {
-        atividades.push({ componente: resultado.componente, atividade: resultado.atividade, nota: resultado.nota });
+    await dados.resultados.filter(resultados => resultados.matricula == aluno[0].matricula).forEach(resultado => {
+        atividades.push({ componente: resultado.componente, atividade: resultado.atividade, nota: resultado.nota, peso: resultado.peso });
         if (resultado.componente != ultimoComponente) {
-            componentes.push({ componente: resultado.componente });
+            componentes.push({ componente: resultado.componente, progresso: 0 });
             ultimoComponente = resultado.componente;
             const div = document.createElement('div');
             div.classList.add('card');
             div.id = resultado.componente;
             div.innerHTML = `<h2>${resultado.componente}</h2>`;
             main.appendChild(div);
-            componentes[componentes.findIndex(componente => componente.componente == resultado.componente)].progresso += parseFloat(resultado.nota == "" ? 0 : resultado.nota) * parseFloat(resultado.peso) / 10;
         }
     });
-    atividades.forEach(atividade => {
+
+    await atividades.forEach(atividade => {
         const div = document.createElement('div');
-        div.innerHTML = `<p>${atividade.atividade} ${atividade.nota}</p>`;
+        div.innerHTML = `<div><label>${atividade.atividade}:</label><label>${atividade.nota == "" ? 0 : atividade.nota}</label></div>`;
         document.getElementById(atividade.componente).appendChild(div);
+        componentes[componentes.findIndex(componente => componente.componente == atividade.componente)].progresso += parseFloat(atividade.nota == "" ? 0 : atividade.nota) * parseFloat(atividade.peso) / 10;
     });
-    componentes.forEach(componente => {
+
+    await componentes.forEach(componente => {
         const barra = document.createElement('div');
         barra.setAttribute('style', `width: 100%;height: 5px;background-color: var(--p3);border: solid 1px var(--p4)`);
         const progresso = document.createElement('div');
         progresso.setAttribute('style', `width: ${componente.progresso}px;height: 5px;background-color: var(--p2);`);
         const p = document.createElement('p');
-        p.classList.add('nota');
+        p.classList.add('progresso');
         p.innerHTML = componente.progresso.toFixed(1);
         barra.appendChild(progresso);
         p.appendChild(barra);

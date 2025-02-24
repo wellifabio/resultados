@@ -16,9 +16,44 @@
     </header>
     <main></main>
     <footer>
+        <button onclick="novaTurma.classList.remove('oculto')">Iniciar Turma</button>
         <button onclick="carregarWeb()">Carregar Web</button>
         <button onclick="carregarArquivo()">Carregar Local</button>
     </footer>
+    <div id="novo" class="modal oculto">
+        <div class="janela">
+            <h2>Nova atividade</h2>
+            <form>
+                <input type="hidden" name="turma" required>
+                <label for="componente">Digite o componente:</label>
+                <input type="text" name="componente" required>
+                <label for="atividade">Digite o nome da atividade:</label>
+                <input type="text" name="atividade" required>
+                <label for="peso">Peso da atividade de 0 a 10 em números reais ex: 0,4:</label>
+                <input type="number" step="0.01" name="peso" required>
+                <h2>
+                    <button type="reset" onclick="novo.classList.add('oculto')">Cancelar</button>
+                    <button type="submit">Criar</button>
+                </h2>
+            </form>
+        </div>
+    </div>
+    <div id="novaTurma" class="modal oculto">
+        <div class="janela">
+            <h2>Nova Tura</h2>
+            <form>
+                <label for="turma">Digite nome da turma:</label>
+                <input type="text" name="turma" required>
+                <label for="alunos">Cole a lista de Matrículas e Alunos separados por vírgula:</label>
+                <textarea name="alunos" rows="10" cols="50" required></textarea>
+                <h2>
+                    <button type="reset" onclick="novaTurma.classList.add('oculto')">Cancelar</button>
+                    <button type="submit">Criar</button>
+                </h2>
+            </form>
+        </div>
+    </div>
 </body>
 <script src="lancamentos.js"></script>
+
 </html>

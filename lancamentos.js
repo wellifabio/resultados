@@ -1,21 +1,22 @@
-const turmas = [];
-const alunos = [];
-const resultados = [];
+var turmas = [];
+var alunos = [];
+var resultados = [];
+const dadosLocais = JSON.parse(window.localStorage.getItem('resultados'));
+if (dadosLocais) {
+    turmas = dadosLocais.turmas;
+    alunos = dadosLocais.alunos;
+    resultados = dadosLocais.resultados;
+    resultadosAtribuiId();
+    iniciarBotoesTurmas();
+}
 
 function limparDados() {
-    turmas.length = 0;
-    alunos.length = 0;
-    resultados.length = 0;
-    const nav = document.querySelector('nav');
-    nav.innerHTML = '';
-    const main = document.querySelector('main');
-    main.innerHTML = '';
-    const footer = document.querySelector('footer');
-    footer.innerHTML = '';
+    window.localStorage.clear();
+    window.localStorage.removeItem('resultados');
+    window.location.reload();
 }
 
 async function carregarWeb() {
-    limparDados();
     await fetch('./dados/dados.json')
         .then(response => response.json())
         .then(dados => {
@@ -33,12 +34,11 @@ async function carregarWeb() {
     await iniciarBotoesTurmas();
 }
 
-function carregarArquivo() {
-    limparDados();
+async function carregarArquivo() {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = '.json';
-    input.onchange = () => {
+    input.onchange = async () => {
         const file = input.files[0];
         const reader = new FileReader();
         reader.onload = () => {
@@ -63,6 +63,18 @@ function carregarArquivo() {
     input.click();
 }
 
+function reordenarResultados() {
+    resultados.sort((a, b) => {
+        if (a.matricula < b.matricula) return -1;
+        if (a.matricula > b.matricula) return 1;
+        if (a.componente < b.componente) return -1;
+        if (a.componente > b.componente) return 1;
+        if (a.atividade < b.atividade) return -1;
+        if (a.atividade > b.atividade) return 1;
+        return 0;
+    });
+};
+
 async function iniciarBotoesTurmas() {
     const nav = document.querySelector('nav');
     turmas.forEach(turma => {
@@ -76,13 +88,24 @@ async function iniciarBotoesTurmas() {
     });
     const footer = document.querySelector('footer');
     const button1 = document.createElement('button');
+    document.querySelector('footer').innerHTML = '';
     button1.textContent = 'Limpar';
-    button1.setAttribute('onclick', 'window.location.reload()');
+    button1.setAttribute('onclick', 'limparDados()');
     footer.appendChild(button1);
     const button2 = document.createElement('button');
     button2.textContent = 'Salvar';
     button2.setAttribute('onclick', 'salvar()');
     footer.appendChild(button2);
+    const button3 = document.createElement('button');
+    button3.textContent = 'Exportar JSON';
+    button3.setAttribute('onclick', 'exportar()');
+    footer.appendChild(button3);
+    const button4 = document.createElement('button');
+    button4.textContent = 'Adicionar Turma';
+    button4.setAttribute('onclick', 'novaTurma.classList.remove("oculto")');
+    footer.appendChild(button4);
+    await reordenarResultados();
+    await window.localStorage.setItem('resultados', JSON.stringify({ turmas, alunos, resultados }));
 }
 
 function filtrarResultadosPorAluno(aluno) {
@@ -93,76 +116,81 @@ function exibirTurma(btn) {
     const main = document.querySelector('main');
     main.innerHTML = '';
     const h2 = document.createElement('h2');
-    h2.textContent = btn.turma;
+    h2.innerHTML = `
+        ${btn.turma}<button onclick="novo.classList.remove('oculto')">Nova Atividade</button>
+    `;
+    document.querySelector('#novo form').turma.value = btn.turma;
     main.appendChild(h2);
-    const table = document.createElement('table');
-    const theader = document.createElement('thead');
-    const tbody = document.createElement('tbody');
-    //Montando o cabeçalho da tabela
-    const tr = document.createElement('tr');
-    const th0 = document.createElement('th');
-    const th1 = document.createElement('th');
-    th0.textContent = 'Matrícula';
-    th1.textContent = 'Aluno';
-    tr.appendChild(th0);
-    tr.appendChild(th1);
-    const alunosDaTurma = alunos.filter(aluno => aluno.turma === btn.turma);
-    const componentes = [];
-    let ultimoComponente = "";
-    resultados.filter(resultados => resultados.matricula == alunosDaTurma[0].matricula).forEach(resultado => {
-        const th = document.createElement('th');
-        th.innerHTML = resultado.componente + "<br>" + resultado.atividade;
-        tr.appendChild(th);
-        if (resultado.componente != ultimoComponente) {
-            componentes.push({ componente: resultado.componente, peso: 10 });
-            ultimoComponente = resultado.componente;
-        }
-    });
-    componentes.forEach(componente => {
-        const th = document.createElement('th');
-        th.innerHTML = componente.componente + "<br>" + componente.peso;
-        tr.appendChild(th);
-    });
-    theader.appendChild(tr);
-    table.appendChild(theader);
-    table.appendChild(tbody);
-    main.appendChild(table);
-    //Montando o corpo da tabela
-    alunosDaTurma.forEach(aluno => {
+    if (resultados.filter(resultado => resultado.matricula == alunos.find(aluno => aluno.turma === btn.turma).matricula).length > 0) {
+        const table = document.createElement('table');
+        const theader = document.createElement('thead');
+        const tbody = document.createElement('tbody');
+        //Montando o cabeçalho da tabela
         const tr = document.createElement('tr');
-        const td0 = document.createElement('td');
-        const td1 = document.createElement('td');
-        td0.textContent = aluno.matricula;
-        td1.textContent = aluno.aluno;
-        tr.appendChild(td0);
-        tr.appendChild(td1);
+        const th0 = document.createElement('th');
+        const th1 = document.createElement('th');
+        th0.textContent = 'Matrícula';
+        th1.textContent = 'Aluno';
+        tr.appendChild(th0);
+        tr.appendChild(th1);
+        const alunosDaTurma = alunos.filter(aluno => aluno.turma === btn.turma);
+        const componentes = [];
+        let ultimoComponente = "";
+        resultados.filter(resultados => resultados.matricula == alunosDaTurma[0].matricula).forEach(resultado => {
+            const th = document.createElement('th');
+            th.innerHTML = resultado.componente + "<br>" + resultado.atividade;
+            tr.appendChild(th);
+            if (resultado.componente != ultimoComponente) {
+                componentes.push({ componente: resultado.componente, peso: 10 });
+                ultimoComponente = resultado.componente;
+            }
+        });
         componentes.forEach(componente => {
-            componente.progresso = 0
+            const th = document.createElement('th');
+            th.innerHTML = componente.componente + "<br>" + componente.peso;
+            tr.appendChild(th);
         });
-        resultados.filter(resultados => resultados.matricula == aluno.matricula).forEach(resultado => {
-            const td = document.createElement('td');
-            td.setAttribute('contenteditable', 'true');
-            td.setAttribute('onkeyup', 'atualizarNota(this)');
-            td.classList.add('nota');
-            td.id = resultado.id;
-            td.innerHTML = resultado.nota;
-            tr.appendChild(td);
-            componentes[componentes.findIndex(componente => componente.componente == resultado.componente)].progresso += parseFloat(resultado.nota == "" ? 0 : resultado.nota) * parseFloat(resultado.peso) / 10;
+        theader.appendChild(tr);
+        table.appendChild(theader);
+        table.appendChild(tbody);
+        main.appendChild(table);
+        //Montando o corpo da tabela
+        alunosDaTurma.forEach(aluno => {
+            const tr = document.createElement('tr');
+            const td0 = document.createElement('td');
+            const td1 = document.createElement('td');
+            td0.textContent = aluno.matricula;
+            td1.textContent = aluno.aluno;
+            tr.appendChild(td0);
+            tr.appendChild(td1);
+            componentes.forEach(componente => {
+                componente.progresso = 0
+            });
+            resultados.filter(resultados => resultados.matricula == aluno.matricula).forEach(resultado => {
+                const td = document.createElement('td');
+                td.setAttribute('contenteditable', 'true');
+                td.setAttribute('onkeyup', 'atualizarNota(this)');
+                td.classList.add('nota');
+                td.id = resultado.id;
+                td.innerHTML = resultado.nota;
+                tr.appendChild(td);
+                componentes[componentes.findIndex(componente => componente.componente == resultado.componente)].progresso += parseFloat(resultado.nota == "" ? 0 : resultado.nota) * parseFloat(resultado.peso) / 10;
+            });
+            componentes.forEach(componente => {
+                const barra = document.createElement('div');
+                barra.setAttribute('style', `width: 100%;height: 5px;background-color: var(--p3);border: solid 1px var(--p4)`);
+                const progresso = document.createElement('div');
+                progresso.setAttribute('style', `width: ${componente.progresso}px;height: 5px;background-color: var(--p2);`);
+                const td = document.createElement('td');
+                td.classList.add('nota');
+                td.innerHTML = componente.progresso.toFixed(1) + '<br>';
+                barra.appendChild(progresso);
+                td.appendChild(barra);
+                tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
         });
-        componentes.forEach(componente => {
-            const barra = document.createElement('div');
-            barra.setAttribute('style', `width: 100%;height: 5px;background-color: var(--p3);border: solid 1px var(--p4)`);
-            const progresso = document.createElement('div');
-            progresso.setAttribute('style', `width: ${componente.progresso}px;height: 5px;background-color: var(--p2);`);
-            const td = document.createElement('td');
-            td.classList.add('nota');
-            td.innerHTML = componente.progresso.toFixed(1) + '<br>';
-            barra.appendChild(progresso);
-            td.appendChild(barra);
-            tr.appendChild(td);
-        });
-        tbody.appendChild(tr);
-    });
+    }
 }
 
 async function resultadosAtribuiId() {
@@ -177,6 +205,11 @@ function atualizarNota(td) {
 }
 
 function salvar() {
+    window.localStorage.setItem('resultados', JSON.stringify({ turmas, alunos, resultados }));
+    window.location.reload();
+}
+
+function exportar() {
     //Remover a propriedade id
     resultados.forEach(resultado => {
         delete resultado.id;
@@ -190,3 +223,35 @@ function salvar() {
     a.download = 'resultados.json';
     a.click();
 }
+
+const fnovo = document.querySelector('#novo form');
+fnovo.onsubmit = (e) => {
+    e.preventDefault();
+    alunos.filter(aluno => aluno.turma === fnovo.turma.value).forEach(aluno => {
+        resultados.push({
+            matricula: aluno.matricula,
+            componente: fnovo.componente.value,
+            atividade: fnovo.atividade.value,
+            peso: fnovo.peso.value,
+            nota: ''
+        });
+    });
+    reordenarResultados();
+    resultadosAtribuiId();
+    exibirTurma({ turma: fnovo.turma.value });
+    window.localStorage.setItem('resultados', JSON.stringify({ turmas, alunos, resultados }));
+    fnovo.reset();
+    novo.classList.add('oculto');
+};
+
+const fnovaTurma = document.querySelector('#novaTurma form');
+fnovaTurma.onsubmit = (e) => {
+    e.preventDefault();
+    turmas.push({ turma: fnovaTurma.turma.value });
+    fnovaTurma.alunos.value.split('\n').forEach(aluno => {
+        alunos.push({ matricula: aluno.split(',')[0], aluno: aluno.split(',')[1], turma: fnovaTurma.turma.value });
+    });
+    iniciarBotoesTurmas();
+    fnovaTurma.reset();
+    novaTurma.classList.add('oculto');
+};
