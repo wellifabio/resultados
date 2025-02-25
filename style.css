@@ -175,6 +175,10 @@ button:hover {
     align-items: center;
 }
 
+.excluir{
+    padding: 0px 4px 1px;
+}
+
 .oculto {
     display: none;
 }

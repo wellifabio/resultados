@@ -38,14 +38,14 @@ async function montarDashboard() {
             const div = document.createElement('div');
             div.classList.add('card');
             div.id = resultado.componente;
-            div.innerHTML = `<h2>${resultado.componente}</h2>`;
+            div.innerHTML = `<h2>${resultado.componente}</h2><div><label><b>Atividade</b></label><label><b>Peso</b></label><label><b>Nota</b></label></div>`;
             main.appendChild(div);
         }
     });
 
     await atividades.forEach(atividade => {
         const div = document.createElement('div');
-        div.innerHTML = `<div><label>${atividade.atividade}:</label><label>${atividade.nota == "" ? 0 : atividade.nota}</label></div>`;
+        div.innerHTML = `<div><label>${atividade.atividade}:</label><label>${atividade.peso}</label><label>${atividade.nota == "" ? 0 : atividade.nota}</label></div>`;
         document.getElementById(atividade.componente).appendChild(div);
         componentes[componentes.findIndex(componente => componente.componente == atividade.componente)].progresso += parseFloat(atividade.nota == "" ? 0 : atividade.nota) * parseFloat(atividade.peso) / 10;
     });

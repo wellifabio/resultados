@@ -1,19 +1,15 @@
 var turmas = [];
 var alunos = [];
 var resultados = [];
+
 const dadosLocais = JSON.parse(window.localStorage.getItem('resultados'));
+
 if (dadosLocais) {
     turmas = dadosLocais.turmas;
     alunos = dadosLocais.alunos;
     resultados = dadosLocais.resultados;
     resultadosAtribuiId();
     iniciarBotoesTurmas();
-}
-
-function limparDados() {
-    window.localStorage.clear();
-    window.localStorage.removeItem('resultados');
-    window.location.reload();
 }
 
 async function carregarWeb() {
@@ -63,18 +59,6 @@ async function carregarArquivo() {
     input.click();
 }
 
-function reordenarResultados() {
-    resultados.sort((a, b) => {
-        if (a.matricula < b.matricula) return -1;
-        if (a.matricula > b.matricula) return 1;
-        if (a.componente < b.componente) return -1;
-        if (a.componente > b.componente) return 1;
-        if (a.atividade < b.atividade) return -1;
-        if (a.atividade > b.atividade) return 1;
-        return 0;
-    });
-};
-
 async function iniciarBotoesTurmas() {
     const nav = document.querySelector('nav');
     turmas.forEach(turma => {
@@ -108,18 +92,14 @@ async function iniciarBotoesTurmas() {
     await window.localStorage.setItem('resultados', JSON.stringify({ turmas, alunos, resultados }));
 }
 
-function filtrarResultadosPorAluno(aluno) {
-    return resultados.filter(resultado => resultado.matricula === aluno.matricula);
-}
-
 function exibirTurma(btn) {
     const main = document.querySelector('main');
     main.innerHTML = '';
     const h2 = document.createElement('h2');
     h2.innerHTML = `
-        ${btn.turma}<button onclick="novo.classList.remove('oculto')">Nova Atividade</button>
+        ${btn.turma}<button onclick="novaAtividade.classList.remove('oculto')">Nova Atividade</button>
     `;
-    document.querySelector('#novo form').turma.value = btn.turma;
+    document.querySelector('#novaAtividade form').turma.value = btn.turma;
     main.appendChild(h2);
     if (resultados.filter(resultado => resultado.matricula == alunos.find(aluno => aluno.turma === btn.turma).matricula).length > 0) {
         const table = document.createElement('table');
@@ -138,7 +118,7 @@ function exibirTurma(btn) {
         let ultimoComponente = "";
         resultados.filter(resultados => resultados.matricula == alunosDaTurma[0].matricula).forEach(resultado => {
             const th = document.createElement('th');
-            th.innerHTML = resultado.componente + "<br>" + resultado.atividade;
+            th.innerHTML = resultado.componente + "<br>" + resultado.atividade + `<button class="excluir" onclick="excluir('${btn.turma}','${resultado.componente}','${resultado.atividade}')">-</button>`;
             tr.appendChild(th);
             if (resultado.componente != ultimoComponente) {
                 componentes.push({ componente: resultado.componente, peso: 10 });
@@ -193,9 +173,29 @@ function exibirTurma(btn) {
     }
 }
 
+function reordenarResultados() {
+    resultados.sort((a, b) => {
+        if (a.matricula < b.matricula) return -1;
+        if (a.matricula > b.matricula) return 1;
+        if (a.componente < b.componente) return -1;
+        if (a.componente > b.componente) return 1;
+        if (a.atividade < b.atividade) return -1;
+        if (a.atividade > b.atividade) return 1;
+        return 0;
+    });
+};
+
+function limparDados() {
+    window.localStorage.clear();
+    window.localStorage.removeItem('resultados');
+    window.location.reload();
+}
+
 async function resultadosAtribuiId() {
     resultados.forEach((resultado, index) => {
         resultado.id = index;
+        //Adicionar também a turma
+        resultado.turma = alunos.find(aluno => aluno.matricula === resultado.matricula).turma;
     });
 }
 
@@ -224,24 +224,25 @@ function exportar() {
     a.click();
 }
 
-const fnovo = document.querySelector('#novo form');
-fnovo.onsubmit = (e) => {
+const fnovaAtividade = document.querySelector('#novaAtividade form');
+fnovaAtividade.onsubmit = (e) => {
     e.preventDefault();
-    alunos.filter(aluno => aluno.turma === fnovo.turma.value).forEach(aluno => {
+    alunos.filter(aluno => aluno.turma === fnovaAtividade.turma.value).forEach(aluno => {
         resultados.push({
             matricula: aluno.matricula,
-            componente: fnovo.componente.value,
-            atividade: fnovo.atividade.value,
-            peso: fnovo.peso.value,
-            nota: ''
+            componente: fnovaAtividade.componente.value,
+            atividade: fnovaAtividade.atividade.value,
+            peso: fnovaAtividade.peso.value,
+            nota: '',
+            turma: fnovaAtividade.turma.value
         });
     });
     reordenarResultados();
     resultadosAtribuiId();
-    exibirTurma({ turma: fnovo.turma.value });
+    exibirTurma({ turma: fnovaAtividade.turma.value });
     window.localStorage.setItem('resultados', JSON.stringify({ turmas, alunos, resultados }));
-    fnovo.reset();
-    novo.classList.add('oculto');
+    fnovaAtividade.reset();
+    novaAtividade.classList.add('oculto');
 };
 
 const fnovaTurma = document.querySelector('#novaTurma form');
@@ -251,7 +252,15 @@ fnovaTurma.onsubmit = (e) => {
     fnovaTurma.alunos.value.split('\n').forEach(aluno => {
         alunos.push({ matricula: aluno.split(',')[0], aluno: aluno.split(',')[1], turma: fnovaTurma.turma.value });
     });
-    iniciarBotoesTurmas();
-    fnovaTurma.reset();
-    novaTurma.classList.add('oculto');
+    salvar();
 };
+
+function excluir(turma, componente, atividade) {
+    if (confirm(`Deseja realmente excluir a atividade ${atividade} do componente ${componente} e turma ${turma}?`)) {
+        resultados = resultados.filter(resultado => resultado.turma != turma || resultado.componente != componente || resultado.atividade != atividade);
+        reordenarResultados();
+        resultadosAtribuiId();
+        exibirTurma({ turma: fnovaAtividade.turma.value });
+        window.localStorage.setItem('resultados', JSON.stringify({ turmas, alunos, resultados }));
+    }
+}
