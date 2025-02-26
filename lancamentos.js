@@ -220,7 +220,7 @@ function exportar() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'resultados.json';
+    a.download = 'dados.json';
     a.click();
 }
 
