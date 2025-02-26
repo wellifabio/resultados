@@ -118,7 +118,10 @@ function exibirTurma(btn) {
         let ultimoComponente = "";
         resultados.filter(resultados => resultados.matricula == alunosDaTurma[0].matricula).forEach(resultado => {
             const th = document.createElement('th');
-            th.innerHTML = resultado.componente + "<br>" + resultado.atividade + `<button class="excluir" onclick="excluir('${btn.turma}','${resultado.componente}','${resultado.atividade}')">-</button>`;
+            th.innerHTML = `
+                ${resultado.componente}
+                <br>${resultado.atividade}
+                <br>${resultado.peso}/10<button class="excluir" onclick="excluir('${btn.turma}','${resultado.componente}','${resultado.atividade}')">-</button>`;
             tr.appendChild(th);
             if (resultado.componente != ultimoComponente) {
                 componentes.push({ componente: resultado.componente, peso: 10 });
