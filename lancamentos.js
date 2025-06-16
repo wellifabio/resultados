@@ -161,12 +161,15 @@ function exibirTurma(btn) {
             });
             componentes.forEach(componente => {
                 const barra = document.createElement('div');
-                barra.setAttribute('style', `width: 100%;height: 5px;background-color: var(--p3);border: solid 1px var(--p4)`);
-                const progresso = document.createElement('div');
-                if (componente.progresso < 50)
+                if (componente.progresso < 50) {
+                    barra.setAttribute('style', `width: 100%;height: 5px;background-color: var(--p3);border: solid 1px var(--p4)`);
+                    const progresso = document.createElement('div');
                     progresso.setAttribute('style', `width: ${componente.progresso}px;height: 5px;background-color: var(--p2);`);
-                else
+                } else {
+                    barra.setAttribute('style', `width: 100%;height: 5px;background-color: var(--p3);border: solid 1px var(--poka)`);
+                    const progresso = document.createElement('div');
                     progresso.setAttribute('style', `width: ${componente.progresso}px;height: 5px;background-color: var(--pok);`);
+                }
                 const td = document.createElement('td');
                 td.classList.add('nota');
                 td.innerHTML = componente.progresso.toFixed(1) + '<br>';
