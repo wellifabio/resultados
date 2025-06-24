@@ -1,7 +1,10 @@
+
+const uri = './dados/dados.json';
 var dados = {};
 var aluno = [];
+var feedbacks = [];
 
-fetch('./dados/dados.json')
+fetch(uri)
     .then(resp => resp.json())
     .then(resp => dados = resp);
 
@@ -21,6 +24,7 @@ form.addEventListener('submit', e => {
         sair.innerHTML = 'Sair';
         sair.setAttribute('onclick', 'window.location.reload()');
         document.querySelector('footer').appendChild(sair);
+        feedbacks = dados.feedbacks.filter(feedback => feedback.matricula == aluno[0].matricula);
         montarDashboard();
     }
 })
@@ -59,9 +63,9 @@ async function montarDashboard() {
         }
         const progresso = document.createElement('div');
         if (componente.progresso < 50) {
-            progresso.setAttribute('style', `width: ${componente.progresso}px;height: 5px;background-color: var(--p2);`);
+            progresso.setAttribute('style', `width: ${componente.progresso*2}px;height: 5px;background-color: var(--p2);`);
         } else {
-            progresso.setAttribute('style', `width: ${componente.progresso}px;height: 5px;background-color: var(--pok);`);
+            progresso.setAttribute('style', `width: ${componente.progresso*2}px;height: 5px;background-color: var(--pok);`);
         }
         const p = document.createElement('p');
         p.classList.add('progresso');
@@ -69,5 +73,9 @@ async function montarDashboard() {
         barra.appendChild(progresso);
         p.appendChild(barra);
         document.getElementById(componente.componente).appendChild(p);
+        const feedback = document.createElement('p');
+        feedback.classList.add('feedback');
+        feedback.innerHTML = `<b>Feedback</b> ${feedbacks.find(feed=> feed.componente == componente.componente && feed.matricula == aluno[0].matricula)?.comentario || ''}`;
+        document.getElementById(componente.componente).appendChild(feedback);
     });
 }

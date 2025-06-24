@@ -1,19 +1,22 @@
+const uri = './dados/dados.json';
 var turmas = [];
 var alunos = [];
 var resultados = [];
+var feedbacks = [];
 
 const dadosLocais = JSON.parse(window.localStorage.getItem('resultados'));
 
 if (dadosLocais) {
-    turmas = dadosLocais.turmas;
-    alunos = dadosLocais.alunos;
-    resultados = dadosLocais.resultados;
+    turmas = dadosLocais.turmas ? dadosLocais.turmas : [];
+    alunos = dadosLocais.alunos ? dadosLocais.alunos : [];
+    resultados = dadosLocais.resultados ? dadosLocais.resultados : [];
+    feedbacks = dadosLocais.feedbacks ? dadosLocais.feedbacks : [];
     resultadosAtribuiId();
     iniciarBotoesTurmas();
 }
 
 async function carregarWeb() {
-    await fetch('./dados/dados.json')
+    await fetch(uri)
         .then(response => response.json())
         .then(dados => {
             dados.turmas.forEach(turma => {
@@ -24,6 +27,9 @@ async function carregarWeb() {
             });
             dados.resultados.forEach(resultado => {
                 resultados.push(resultado);
+            });
+            dados.feedbacks.forEach(feedback => {
+                feedbacks.push(feedback);
             });
         });
     await resultadosAtribuiId();
@@ -42,6 +48,7 @@ async function carregarArquivo() {
             turmas.length = 0;
             alunos.length = 0;
             resultados.length = 0;
+            feedbacks.length = 0;
             data.turmas.forEach(turma => {
                 turmas.push(turma);
             });
@@ -50,6 +57,9 @@ async function carregarArquivo() {
             });
             data.resultados.forEach(resultado => {
                 resultados.push(resultado);
+            });
+            data.feedbacks.forEach(feedback => {
+                feedbacks.push(feedback);
             });
             resultadosAtribuiId();
             iniciarBotoesTurmas();
@@ -155,26 +165,27 @@ function exibirTurma(btn) {
                 td.setAttribute('onkeyup', 'atualizarNota(this)');
                 td.classList.add('nota');
                 td.id = resultado.id;
-                td.innerHTML = resultado.nota;
+                td.innerHTML = resultado.nota == "" ? 0 : resultado.nota;
                 tr.appendChild(td);
                 componentes[componentes.findIndex(componente => componente.componente == resultado.componente)].progresso += parseFloat(resultado.nota == "" ? 0 : resultado.nota) * parseFloat(resultado.peso) / 10;
             });
             componentes.forEach(componente => {
                 const barra = document.createElement('div');
-                if (componente.progresso < 50) {                   
+                if (componente.progresso < 50) {
                     barra.setAttribute('style', `width: 100%;height: 5px;background-color: var(--p3);border: solid 1px var(--p4)`);
                 } else {
                     barra.setAttribute('style', `width: 100%;height: 5px;background-color: var(--poka);border: solid 1px var(--p4)`);
                 }
                 const progresso = document.createElement('div');
-                if (componente.progresso < 50) {                   
+                if (componente.progresso < 50) {
                     progresso.setAttribute('style', `width: ${componente.progresso}px;height: 5px;background-color: var(--p2);`);
                 } else {
                     progresso.setAttribute('style', `width: ${componente.progresso}px;height: 5px;background-color: var(--pok);`);
                 }
                 const td = document.createElement('td');
                 td.classList.add('nota');
-                td.innerHTML = componente.progresso.toFixed(1) + '<br>';
+                const feedbackIndice = feedbacks.findIndex(feedback => feedback.matricula == aluno.matricula && feedback.componente == componente.componente);
+                td.innerHTML = `<a class='${feedbackIndice == -1 ? "semFeedback" : "comFeedback"}' onclick="abrirJanela('${aluno.matricula}','${componente.componente}')">${componente.progresso.toFixed(1)}</a><br>`;
                 barra.appendChild(progresso);
                 td.appendChild(barra);
                 tr.appendChild(td);
@@ -216,7 +227,7 @@ function atualizarNota(td) {
 }
 
 function salvar() {
-    window.localStorage.setItem('resultados', JSON.stringify({ turmas, alunos, resultados }));
+    window.localStorage.setItem('resultados', JSON.stringify({ turmas, alunos, resultados, feedbacks }));
     window.location.reload();
 }
 
@@ -225,7 +236,7 @@ function exportar() {
     resultados.forEach(resultado => {
         delete resultado.id;
     });
-    const data = JSON.stringify({ turmas, alunos, resultados });
+    const data = JSON.stringify({ turmas, alunos, resultados, feedbacks });
     //Exportar um aquivo JSON para Download
     const blob = new Blob([data], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -251,7 +262,7 @@ fnovaAtividade.onsubmit = (e) => {
     reordenarResultados();
     resultadosAtribuiId();
     exibirTurma({ turma: fnovaAtividade.turma.value });
-    window.localStorage.setItem('resultados', JSON.stringify({ turmas, alunos, resultados }));
+    window.localStorage.setItem('resultados', JSON.stringify({ turmas, alunos, resultados, feedbacks }));
     fnovaAtividade.reset();
     novaAtividade.classList.add('oculto');
 };
@@ -272,6 +283,38 @@ function excluir(turma, componente, atividade) {
         reordenarResultados();
         resultadosAtribuiId();
         exibirTurma({ turma: fnovaAtividade.turma.value });
-        window.localStorage.setItem('resultados', JSON.stringify({ turmas, alunos, resultados }));
+        window.localStorage.setItem('resultados', JSON.stringify({ turmas, alunos, resultados, feedbacks }));
     }
+}
+
+const formFeedback = document.querySelector('#feedback form');
+formFeedback.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (formFeedback.indice.value >= 0) {
+        feedbacks[formFeedback.indice.value].comentario = formFeedback.comentario.value;
+    } else {
+        feedbacks.push({
+            matricula: formFeedback.matricula.value,
+            componente: formFeedback.componente.value,
+            comentario: formFeedback.comentario.value
+        });
+    }
+    window.localStorage.setItem('resultados', JSON.stringify({ turmas, alunos, resultados, feedbacks }));
+    formFeedback.reset();
+    feedback.classList.add('oculto');
+
+});
+
+function abrirJanela(matricula, componente) {
+    const feedback = document.querySelector('#feedback');
+    const aluno = alunos.find(aluno => aluno.matricula == matricula);
+    document.querySelector('#feedback h2').innerHTML = aluno.aluno;
+    document.querySelector('#feedback label').innerHTML = `Digite o feedback do compomente: ${componente}`;
+    const indice = feedbacks.findIndex(feedback => feedback.matricula == matricula && feedback.componente == componente);
+    formFeedback.reset();
+    formFeedback.indice.value = indice;
+    formFeedback.matricula.value = matricula;
+    formFeedback.componente.value = componente;
+    formFeedback.comentario.value = indice >= 0 ? feedbacks[indice].comentario : '';
+    feedback.classList.remove('oculto');
 }
