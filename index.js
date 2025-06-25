@@ -3,6 +3,12 @@ const uri = './dados/dados.json';
 var dados = {};
 var aluno = [];
 var feedbacks = [];
+var autoavaliacoes = [
+    { "componente": "PSOF2", "link": "https://docs.google.com/forms/d/e/1FAIpQLSfDdVa3QimeWtlHi2VN3MOIFD5weMHGyPjONBmKvAO-P7cJZQ/viewform?usp=dialog" },
+    { "componente": "PFE1", "link": "https://docs.google.com/forms/d/e/1FAIpQLSfwo_ryflJB7-lQYj4Y3Hpd_hliDMHjrD3fWhBbDrrjn40IiQ/viewform?usp=dialog" },
+    { "componente": "PDM1", "link": "https://docs.google.com/forms/d/e/1FAIpQLSdc-zy8VjuX6XRsi4pICces-9BKy13H62ugbM8WtOYwVa5FfA/viewform?usp=dialog" },
+    { "componente": "PBE2", "link": "https://docs.google.com/forms/d/e/1FAIpQLSfDOtXoJPuHPz9Kype5Ar3E28KA7k-BFfLjlm5Nh0lUn9M08A/viewform?usp=dialog" },
+];
 
 fetch(uri)
     .then(resp => resp.json())
@@ -63,9 +69,9 @@ async function montarDashboard() {
         }
         const progresso = document.createElement('div');
         if (componente.progresso < 50) {
-            progresso.setAttribute('style', `width: ${componente.progresso*2}px;height: 5px;background-color: var(--p2);`);
+            progresso.setAttribute('style', `width: ${componente.progresso * 2}px;height: 5px;background-color: var(--p2);`);
         } else {
-            progresso.setAttribute('style', `width: ${componente.progresso*2}px;height: 5px;background-color: var(--pok);`);
+            progresso.setAttribute('style', `width: ${componente.progresso * 2}px;height: 5px;background-color: var(--pok);`);
         }
         const p = document.createElement('p');
         p.classList.add('progresso');
@@ -75,7 +81,16 @@ async function montarDashboard() {
         document.getElementById(componente.componente).appendChild(p);
         const feedback = document.createElement('p');
         feedback.classList.add('feedback');
-        feedback.innerHTML = `<b>Feedback</b> ${feedbacks.find(feed=> feed.componente == componente.componente && feed.matricula == aluno[0].matricula)?.comentario || ''}`;
+        feedback.innerHTML = `<b>Feedback</b> ${feedbacks.find(feed => feed.componente == componente.componente && feed.matricula == aluno[0].matricula)?.comentario || ''}`;
         document.getElementById(componente.componente).appendChild(feedback);
+        const autoavaliacao = document.createElement('p');
+        autoavaliacao.classList.add('autoavaliacao');
+        const avaliacao = autoavaliacoes.find(avaliacao => avaliacao.componente == componente.componente);
+        if (avaliacao) {
+            autoavaliacao.innerHTML = `<b>Autoavaliação</b> <a href="${avaliacao.link}" target="_blank">Clique aqui</a>`;
+        } else {
+            autoavaliacao.innerHTML = `<b>Autoavaliação</b> Não disponível`;
+        }
+        document.getElementById(componente.componente).appendChild(autoavaliacao);
     });
 }
