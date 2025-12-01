@@ -10,6 +10,7 @@
     --p2: #d10000;
     --p3: #ff8888;
     --p4: #fff;
+    --p5: #fff0f0;
     --poka: #00bb99;
     --pok: #007722;
     --pt1: rgba(0, 0, 0, 0.3);
@@ -64,6 +65,16 @@ th {
     background-color: var(--p1);
     color: var(--p4);
     padding: 10px;
+}
+
+tr {
+    text-align: center;
+}
+
+tr:nth-child(even) {
+    td {
+        background-color: var(--p5);
+    }
 }
 
 td {
@@ -174,7 +185,7 @@ textarea {
     color: var(--p2);
 }
 
-.comFeedback{
+.comFeedback {
     color: var(--p1);
     font-weight: bold;
     border: 1px solid var(--p1);
@@ -206,11 +217,10 @@ textarea {
     box-shadow: 0px 0px 10px var(--pt1);
 }
 
-.excluir{
+.excluir {
     padding: 0px 4px 1px;
 }
 
 .oculto {
     display: none;
 }
-
