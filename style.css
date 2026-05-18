@@ -48,7 +48,6 @@ main {
 }
 
 nav {
-    width: 30%;
     display: flex;
     flex-direction: row;
     align-items: center;
