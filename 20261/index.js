@@ -8,10 +8,10 @@ var autoavaliacoes = [
     { "componente": "AIOT", "link": "https://forms.gle/d23rUZuFhcv7gBEG8" },
     { "componente": "SOP", "link": "https://forms.gle/bZK4vMn1FAwCk8ej8" },
     { "componente": "LER", "link": "https://forms.gle/6h1czZEmWXygZUTq7" },
-    { "componente": "PSOF2", "link": "https://docs.google.com/forms/d/e/1FAIpQLSfDdVa3QimeWtlHi2VN3MOIFD5weMHGyPjONBmKvAO-P7cJZQ/viewform?usp=dialog" },
-    { "componente": "PFE1", "link": "https://docs.google.com/forms/d/e/1FAIpQLSfwo_ryflJB7-lQYj4Y3Hpd_hliDMHjrD3fWhBbDrrjn40IiQ/viewform?usp=dialog" },
-    { "componente": "PPDM1", "link": "https://docs.google.com/forms/d/e/1FAIpQLSdc-zy8VjuX6XRsi4pICces-9BKy13H62ugbM8WtOYwVa5FfA/viewform?usp=dialog" },
-    { "componente": "PBE2", "link": "https://docs.google.com/forms/d/e/1FAIpQLSfDOtXoJPuHPz9Kype5Ar3E28KA7k-BFfLjlm5Nh0lUn9M08A/viewform?usp=dialog" },
+    { "componente": "PSOF2", "link": "https://forms.gle/ZRxxyGkR48Cajeij8" },
+    { "componente": "PFE1", "link": "https://forms.gle/zfPG5aS6ouPpQyi76" },
+    { "componente": "PPDM1", "link": "https://forms.gle/FV1VbNeUDwHLYohXA" },
+    { "componente": "PBE2", "link": "https://forms.gle/qtKScsnYPWZeMkXx8" },
 ];
 
 fetch(uri)

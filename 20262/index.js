@@ -5,14 +5,14 @@ var aluno = [];
 var feedbacks = [];
 var autoavaliacoes = [
     { "componente": "PSOF1", "link": "https://forms.gle/i5rQEWNYJfvbaSwu7" },
-    { "componente": "LIMA", "link": "" },
+    { "componente": "LIMA", "link": "https://forms.gle/TCjAa2JptNhXhXmW9" },
     { "componente": "PBE1", "link": "https://forms.gle/DiUQ1xVN9pD4ZRya7" },
-    { "componente": "BCD", "link": "" },
-    { "componente": "PPDM2", "link": "" },
-    { "componente": "PSOF3", "link": "" },
-    { "componente": "IOT", "link": "" },
-    { "componente": "TS", "link": "" },
-    { "componente": "PFE2", "link": "" },
+    { "componente": "BCD", "link": "https://forms.gle/Rpf9mF41yUGW7VRt8" },
+    { "componente": "PPDM2", "link": "https://forms.gle/9Xg3eXFX36K9Kda76" },
+    { "componente": "PSOF3", "link": "https://forms.gle/2H9AqgHB5xd2AVZe6" },
+    { "componente": "IOT", "link": "https://forms.gle/WhpnvUPweFbgN2ZN8" },
+    { "componente": "TS", "link": "https://forms.gle/azrihaytBLJdsfcm7" },
+    { "componente": "PFE2", "link": "https://forms.gle/uH7Wpz8qtYpAVQoj9" },
 ];
 
 fetch(uri)
