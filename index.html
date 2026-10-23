@@ -1,23 +1,81 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
     <title>Document</title>
 </head>
+
 <body>
     <header></header>
     <main>
-    <h1>Acompanhe seu rendimento escolar do curso Técnico</h1>
-    <p>Selecione uma opção:</p>
-    <ul>
-        <button onclick="window.location.href='./20251'">2025 1º Semestre</button>
-        <button onclick="window.location.href='./20252'">2025 2º Semestre</button>
-        <button onclick="window.location.href='./20261'">2026 1º Semestre</button>
-        <button onclick="window.location.href='./20262'">2026 2º Semestre</button>
-    </ul>
+        <h1>Acompanhe seu rendimento escolar do curso Técnico</h1>
+        <p>Selecione uma opção:</p>
+        <ul>
+            <button onclick="window.location.href='./20251'">2025 1º Semestre</button>
+            <button onclick="window.location.href='./20252'">2025 2º Semestre</button>
+            <button onclick="window.location.href='./20261'">2026 1º Semestre</button>
+            <button onclick="window.location.href='./20262'">2026 2º Semestre</button>
+        </ul>
+        <h2>Componentes do curso Técnico em Desenvolvimento de Sistemas</h2>
+        <section>
+            <article>
+                <div>
+                    <h2>1º Semestre</h2>
+                    <ul id="1sem"></ul>
+                </div>
+            </article>
+            <article>
+                <div>
+                    <h2>2º Semestre</h2>
+                    <ul id="2sem"></ul>
+                </div>
+            </article>
+            <article>
+                <div>
+                    <h2>3º Semestre</h2>
+                    <ul id="3sem"></ul>
+                </div>
+            </article>
+            <article>
+                <div>
+                    <h2>4º Semestre</h2>
+                    <ul id="4sem"></ul>
+                </div>
+            </article>
+        </section>
     </main>
-    <footer><p>Sistema de acompanhamento de resultados do curso Técnico em Desenvolvimento de Sistemas SENAI/SESI</p></footer>
+    <footer>
+        <h3>Acompanhe seu rendimento técnico</h3>
+        &nbsp;-&nbsp;
+        <h2>by wellifabio</h2>
+    </footer>
 </body>
+<script>
+    const componentes = [
+        { "semestre": "1sem", "componente": "Lógica de Programação e Algoritmos", "sigla": "LOP", "autoavaliacao": "https://forms.gle/X44Sc9qjqkUbWw6p9" },
+        { "semestre": "1sem", "componente": "Redes com Internet das Coisas", "sigla": "AIOT", "autoavaliacao": "https://forms.gle/d23rUZuFhcv7gBEG8" },
+        { "semestre": "1sem", "componente": "Sistemas Operacionais", "sigla": "SOP", "autoavaliacao": "https://forms.gle/bZK4vMn1FAwCk8ej8" },
+        { "semestre": "1sem", "componente": "Levantamento de Requisitos", "sigla": "LER", "autoavaliacao": "https://forms.gle/6h1czZEmWXygZUTq7" },
+        { "semestre": "2sem", "componente": "Projetos de Software 1", "sigla": "PSOF1", "autoavaliacao": "https://forms.gle/i5rQEWNYJfvbaSwu7" },
+        { "semestre": "2sem", "componente": "Linguagens de Marcação", "sigla": "LIMA", "autoavaliacao": "https://forms.gle/TCjAa2JptNhXhXmW9" },
+        { "semestre": "2sem", "componente": "Programação Back-end 1", "sigla": "PBE1", "autoavaliacao": "https://forms.gle/DiUQ1xVN9pD4ZRya7" },
+        { "semestre": "2sem", "componente": "Bancos de Dados", "sigla": "BCD", "autoavaliacao": "https://forms.gle/Rpf9mF41yUGW7VRt8" },
+        { "semestre": "3sem", "componente": "Projetos de Software 2", "sigla": "PSOF2", "autoavaliacao": "https://forms.gle/ZRxxyGkR48Cajeij8" },
+        { "semestre": "3sem", "componente": "Programação Front-end 1", "sigla": "PFE1", "autoavaliacao": "https://forms.gle/zfPG5aS6ouPpQyi76" },
+        { "semestre": "3sem", "componente": "Programação para dispositivos móveis 1", "sigla": "PPDM1", "autoavaliacao": "https://forms.gle/FV1VbNeUDwHLYohXA" },
+        { "semestre": "3sem", "componente": "Programação Back-end 2", "sigla": "PBE2", "autoavaliacao": "https://forms.gle/qtKScsnYPWZeMkXx8" },
+        { "semestre": "4sem", "componente": "Programação para dispositivos móveis 2", "sigla": "PPDM2", "autoavaliacao": "https://forms.gle/9Xg3eXFX36K9Kda76" },
+        { "semestre": "4sem", "componente": "Projetos de Software 3", "sigla": "PSOF3", "autoavaliacao": "https://forms.gle/2H9AqgHB5xd2AVZe6" },
+        { "semestre": "4sem", "componente": "Internet das Coisas", "sigla": "IOT", "autoavaliacao": "https://forms.gle/WhpnvUPweFbgN2ZN8" },
+        { "semestre": "4sem", "componente": "Testes de Software", "sigla": "TS", "autoavaliacao": "https://forms.gle/azrihaytBLJdsfcm7" },
+        { "semestre": "4sem", "componente": "Programação Front-end 2", "sigla": "PFE2", "autoavaliacao": "https://forms.gle/uH7Wpz8qtYpAVQoj9" },
+    ];
+    componentes.forEach(c => {
+        document.getElementById(c.semestre).innerHTML += `<div class="componente"><p>${c.sigla} (${c.componente})</p><a href="${c.autoavaliacao}">Autoavaliação</a></div>`
+    })
+</script>
+
 </html>
