@@ -5,7 +5,7 @@ var aluno = [];
 var feedbacks = [];
 var autoavaliacoes = [
     { "componente": "LOP", "link": "https://forms.gle/X44Sc9qjqkUbWw6p9" },
-    { "componente": "AIOT", "link": "https://forms.gle/d23rUZuFhcv7gBEG8" },
+    { "componente": "ARI", "link": "https://forms.gle/d23rUZuFhcv7gBEG8" },
     { "componente": "SOP", "link": "https://forms.gle/bZK4vMn1FAwCk8ej8" },
     { "componente": "LER", "link": "https://forms.gle/6h1czZEmWXygZUTq7" },
     { "componente": "PSOF2", "link": "https://forms.gle/ZRxxyGkR48Cajeij8" },
